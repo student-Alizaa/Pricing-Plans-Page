@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title> Responsive Pricing Plans with Dark Mode & SVG</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+    body.dark {
+      background: linear-gradient(135deg, #121212, #1e1e1e);
+      color: #ddd;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #ffffffee;
+      backdrop-filter: saturate(180%) blur(20px);
+      z-index: 999;
+      padding: 1.5rem 1rem 1.5rem;
+      text-align: center;
+      box-shadow: none;
+      transition: box-shadow 0.3s ease, background-color 0.4s ease;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      user-select: none;
+    }
+    header.dark {
+      background: #222222ee;
+    }
+    header.scrolled {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      font-weight: 700;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      background: linear-gradient(90deg, #43e97b, #38f9d7);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 0;
+      letter-spacing: 0.1em;
+      flex: 1 1 100%;
+      text-align: center;
+    }
+    header.dark h1 {
+      background: linear-gradient(90deg, #75ffa8, #64e1db);
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      font-weight: 500;
+      font-size: 1.2rem;
+      color: #334e68;
+      letter-spacing: 0.03em;
+      flex: 1 1 100%;
+      text-align: center;
+      margin: 0.1rem 0 0 0;
+    }
+    header.dark p {
+      color: #a0b0b8;
+    }
+
+    .dark-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 600;
+      color: #334e68;
+      cursor: pointer;
+      user-select: none;
+      font-size: 1rem;
+      flex: 0 0 auto;
+      order: 2;
+    }
+    header.dark .dark-toggle {
+      color: #a0b0b8;
+    }
+    .dark-toggle input {
+      cursor: pointer;
+      width: 40px;
+      height: 20px;
+      position: relative;
+      appearance: none;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      border-radius: 20px;
+      outline: none;
+      transition: background 0.4s ease;
+      box-shadow: inset 2px 2px 5px rgba(255,255,255,0.8);
+    }
+    .dark-toggle input:checked {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      box-shadow: inset 2px 2px 5px rgba(255,255,255,0.8),
+                  0 6px 12px rgba(56,249,215,0.5);
+    }
+    .dark-toggle input::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+    .dark-toggle input:checked::before {
+      transform: translateX(20px);
+      box-shadow: 0 4px 10px rgba(56,249,215,0.7);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto 5rem;
+      padding: 0 1.5rem;
+      flex-grow: 1;
+    }
+
+    .toggle-container {
+      text-align: center;
+      margin-bottom: 3rem;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      font-weight: 600;
+      color: #334e68;
+      font-size: 1rem;
+      transition: color 0.4s ease;
+    }
+    body.dark .toggle-container {
+      color: #a0b0b8;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 28px;
+      display: inline-block;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+      left: 0; top: 0;
+      cursor: pointer;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      border-radius: 28px;
+      box-shadow:
+        inset 2px 2px 5px rgba(255,255,255,0.8),
+        0 4px 8px rgba(0,0,0,0.15);
+      transition: background 0.4s ease;
+      z-index: 1;
+    }
+    input:checked + .slider {
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      box-shadow:
+        inset 2px 2px 5px rgba(255,255,255,0.8),
+        0 6px 12px rgba(56,249,215,0.5);
+    }
+    input:checked + .slider::before {
+      transform: translateX(32px);
+      box-shadow:
+        0 4px 10px rgba(56,249,215,0.7);
+    }
+    .toggle-label {
+      user-select: none;
+    }
+
+    .pricing-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      align-items: stretch;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.5rem 2rem 3rem;
+      box-shadow:
+        0 15px 30px rgba(0,0,0,0.07),
+        0 6px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        background-color 0.4s ease;
+      cursor: pointer;
+      position: relative;
+      will-change: transform;
+      outline-offset: 4px;
+      perspective: 600px;
+      color: #222;
+    }
+    body.dark .card {
+      background: #1f1f1f;
+      color: #ddd;
+      box-shadow:
+        0 15px 30px rgba(0,0,0,0.4),
+        0 6px 12px rgba(0,0,0,0.25);
+    }
+    .card:focus-visible {
+      outline: 3px solid #2196f3;
+      outline-offset: 8px;
+    }
+    .card-inner {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border-radius: 20px;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease;
+    }
+    .card:hover .card-inner,
+    .card.selected .card-inner {
+      box-shadow:
+        0 25px 45px rgba(0,0,0,0.15),
+        0 10px 25px rgba(0,0,0,0.1);
+      background-color: #f0fff7;
+    }
+    body.dark .card:hover .card-inner,
+    body.dark .card.selected .card-inner {
+      box-shadow:
+        0 20px 40px rgba(56,249,215,0.25),
+        0 8px 20px rgba(56,249,215,0.15);
+      background-color: #064635;
+    }
+
+    .card.popular {
+      border: 4px solid #43e97b;
+      background: linear-gradient(135deg, #e0fff7, #d1f8f4);
+      box-shadow:
+        0 20px 40px rgba(56,249,215,0.25),
+        0 8px 20px rgba(56,249,215,0.15);
+    }
+    body.dark .card.popular {
+      background: linear-gradient(135deg, #075636, #0a653f);
+      box-shadow:
+        0 20px 40px rgba(56,249,215,0.8),
+        0 8px 20px rgba(56,249,215,0.55);
+    }
+    .card.popular::before {
+      content: "MOST POPULAR";
+      position: absolute;
+      top: -18px;
+      right: 20px;
+      background: #43e97b;
+      color: white;
+      padding: 6px 16px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      border-radius: 14px;
+      text-shadow: 0 0 4px rgba(0,0,0,0.15);
+      letter-spacing: 0.08em;
+      user-select: none;
+      transform: translateZ(0);
+    }
+    .plan-name {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      background: linear-gradient(270deg, #43e97b, #38f9d7, #43e97b);
+      background-size: 600% 600%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 10s ease infinite;
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .price {
+      font-size: clamp(2.4rem, 5vw, 3rem);
+      font-weight: 900;
+      color: #38b000;
+      text-align: center;
+      margin-bottom: 2rem;
+      min-height: 60px;
+      user-select: none;
+      transition: color 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+    }
+    body.dark .price {
+      color: #80d7a6;
+    }
+
+    ul.features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 2.5rem 0;
+      flex-grow: 1;
+      color: #334e68;
+      font-weight: 500;
+      font-size: clamp(1rem, 2vw, 1.1rem);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    body.dark ul.features {
+      color: #a0b0b8;
+    }
+    ul.features li {
+      margin: 0;
+      position: relative;
+      padding-left: 38px;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateX(-15px);
+      animation: fadeSlideIn 0.5s forwards;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    ul.features li:nth-child(1) { animation-delay: 0.15s; }
+    ul.features li:nth-child(2) { animation-delay: 0.3s; }
+    ul.features li:nth-child(3) { animation-delay: 0.45s; }
+    ul.features li:nth-child(4) { animation-delay: 0.6s; }
+    ul.features li:nth-child(5) { animation-delay: 0.75s; }
+    ul.features li:nth-child(6) { animation-delay: 0.9s; }
+    @keyframes fadeSlideIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .feature-icon {
+      width: 20px;
+      height: 20px;
+      stroke: #38b000;
+      stroke-width: 2.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      user-select: none;
+      flex-shrink: 0;
+      transition: stroke 0.3s ease;
+    }
+    body.dark .feature-icon {
+      stroke: #80d7a6;
+    }
+    .btn {
+      background: linear-gradient(135deg, #38b000, #43e97b);
+      color: white;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 0;
+      font-size: clamp(1.1rem, 3vw, 1.3rem);
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 8px 15px rgba(56, 249, 215, 0.5);
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      overflow: hidden;
+      position: relative;
+      outline-offset: 4px;
+    }
+    .btn:hover,
+    .btn:focus-visible {
+      background: linear-gradient(135deg, #2d8600, #319e4a);
+      box-shadow: 0 12px 25px rgba(44, 134, 0, 0.8);
+      outline: none;
+      transform: scale(1.04);
+      color: #e0ffe0;
+    }
+    .btn:focus-visible {
+      outline: 3px solid #2196f3;
+    }
+
+    #scrollTopBtn {
+      position: fixed;
+      right: 20px;
+      bottom: 30px;
+      font-size: 2.2rem;
+      background: #38b000;
+      color: white;
+      border: none;
+      padding: 0.25rem 0.5rem;
+      border-radius: 50%;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      user-select: none;
+      box-shadow:
+        0 8px 15px rgba(56, 249, 215, 0.6);
+      z-index: 999;
+      filter: drop-shadow(0 0 8px #38b000cc);
+      animation: pulseGlow 2.5s infinite;
+    }
+    #scrollTopBtn.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #scrollTopBtn:hover,
+    #scrollTopBtn:focus-visible {
+      background: #2d8600;
+      filter: drop-shadow(0 0 15px #2d8600cc);
+      outline: none;
+    }
+    body.dark #scrollTopBtn {
+      background: #80d7a6;
+      filter: drop-shadow(0 0 10px #80d7a6cc);
+    }
+    body.dark #scrollTopBtn:hover,
+    body.dark #scrollTopBtn:focus-visible {
+      background: #539f6b;
+      filter: drop-shadow(0 0 15px #539f6bcc);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px #38b000cc); }
+      50% { filter: drop-shadow(0 0 18px #38b000ff); }
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 10000;
+      backdrop-filter: blur(5px);
+      transition: opacity 0.3s ease;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem 2.5rem 3rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow:
+        0 20px 50px rgba(0,0,0,0.15);
+      position: relative;
+      user-select: none;
+      color: #222;
+      font-weight: 600;
+      font-size: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.3rem;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+    body.dark .modal-content {
+      background: #222;
+      color: #ddd;
+      box-shadow:
+        0 20px 50px rgba(0,255,170,0.2);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #999;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: color 0.3s ease;
+      user-select: none;
+      line-height: 1;
+    }
+    .close-btn:hover,
+    .close-btn:focus-visible {
+      color: #0d3b66;
+      outline: none;
+    }
+    body.dark .close-btn {
+      color: #bbb;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      font-weight: 500;
+      font-size: 1rem;
+    }
+    form label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #333;
+    }
+    body.dark form label {
+      color: #ccc;
+    }
+    form input[type="text"],
+    form input[type="email"] {
+      padding: 0.5rem 0.8rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid #ccc;
+      outline-offset: 2px;
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+      color: #222;
+    }
+    body.dark form input[type="text"],
+    body.dark form input[type="email"] {
+      background: #111;
+      border-color: #555;
+      color: #ddd;
+    }
+    form input[type="text"]:focus,
+    form input[type="email"]:focus {
+      border-color: #38b000;
+      outline: none;
+    }
+    body.dark form input[type="text"]:focus,
+    body.dark form input[type="email"]:focus {
+      border-color: #80d7a6;
+    }
+
+    form button.submit-btn {
+      margin-top: 1rem;
+      padding: 12px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #38b000, #43e97b);
+      color: white;
+      cursor: pointer;
+      box-shadow:
+        0 8px 15px rgba(56, 249, 215, 0.5);
+      transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      user-select: none;
+      overflow: hidden;
+      position: relative;
+    }
+    form button.submit-btn:hover,
+    form button.submit-btn:focus-visible {
+      background: linear-gradient(135deg, #2d8600, #319e4a);
+      box-shadow:
+        0 12px 25px rgba(44, 134, 0, 0.8);
+      outline: none;
+      transform: scale(1.04);
+      color: #e0ffe0;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #2196f3;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 480px) {
+      header {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .dark-toggle {
+        order: 1;
+        justify-content: center;
+      }
+      header h1 {
+        font-size: 2rem;
+      }
+      .toggle-container {
+        font-size: 0.9rem;
+      }
+      .btn {
+        font-size: 1rem;
+        padding: 12px 0;
+      }
+      ul.features {
+        font-size: 0.95rem;
+      }
+      form input[type="text"], form input[type="email"] {
+        font-size: 0.95rem;
+      }
+      form button.submit-btn {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Choose Your Internship Path</h1>
+    <p>Flexible options designed for every learner or client</p>
+
+    <label class="dark-toggle" for="darkModeToggle" title="Toggle dark mode">
+      Dark Mode
+      <input type="checkbox" id="darkModeToggle" aria-checked="false" aria-label="Toggle dark mode" />
+    </label>
+  </header>
+
+  <div class="container">
+    <!-- Toggle Monthly / Yearly -->
+    <div class="toggle-container" role="group" aria-label="Toggle pricing period">
+      <span class="toggle-label">Monthly</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="togglePricing" aria-checked="false" aria-label="Toggle between monthly and yearly pricing" />
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-label">Yearly</span>
+    </div>
+
+    <!-- Pricing Cards -->
+    <section class="pricing-cards" role="list" aria-label="Pricing Plans">
+      <article class="card" role="listitem" tabindex="0" aria-selected="false" data-plan="Starter">
+        <div class="card-inner">
+          <div class="plan-name">Starter</div>
+          <div class="price" data-monthly="Free" data-yearly="Free">Free</div>
+          <ul class="features">
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Access to basic tutorials</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Community support</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Limited project reviews</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Basic certificate</li>
+          </ul>
+          <button class="btn" aria-label="Select Starter plan">Get Started</button>
+        </div>
+      </article>
+
+      <article class="card popular" role="listitem" tabindex="0" aria-selected="false" data-plan="Pro">
+        <div class="card-inner">
+          <div class="plan-name">Pro</div>
+          <div class="price" data-monthly="PKR 499/month" data-yearly="PKR 4999/year">PKR 499/month</div>
+          <ul class="features">
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Everything in Starter</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Weekly live sessions</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Priority support</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Advanced projects</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Certificate of Excellence</li>
+          </ul>
+          <button class="btn" aria-label="Select Pro plan">Get Started</button>
+        </div>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0" aria-selected="false" data-plan="Advanced">
+        <div class="card-inner">
+          <div class="plan-name">Advanced</div>
+          <div class="price" data-monthly="PKR 899/month" data-yearly="PKR 8999/year">PKR 899/month</div>
+          <ul class="features">
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Everything in Pro</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> 1-on-1 Mentorship</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Job placement assistance</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Exclusive webinars</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Premium certificate</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Internship guarantee</li>
+          </ul>
+          <button class="btn" aria-label="Select Advanced plan">Get Started</button>
+        </div>
+      </article>
+
+      <article class="card" role="listitem" tabindex="0" aria-selected="false" data-plan="Ultimate">
+        <div class="card-inner">
+          <div class="plan-name">Ultimate</div>
+          <div class="price" data-monthly="PKR 1299/month" data-yearly="PKR 12999/year">PKR 1299/month</div>
+          <ul class="features">
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Everything in Advanced</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Personalized Career Coaching</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Exclusive Networking Events</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Lifetime Access</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> Job Placement Guarantee</li>
+            <li><svg class="feature-icon" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg> VIP Support</li>
+          </ul>
+          <button class="btn" aria-label="Select Ultimate plan">Get Started</button>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Scroll to top button -->
+  <button id="scrollTopBtn" aria-label="Scroll to top" title="Scroll to top" tabindex="0">↑</button>
+
+  <!-- Modal Popup with form -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc" tabindex="-1">
+    <div class="modal-content" role="document" tabindex="0">
+      <button class="close-btn" aria-label="Close modal" role="button" tabindex="0">&times;</button>
+      <h2 id="modalTitle">Apply for Plan</h2>
+      <p id="modalDesc">Please fill in your details below and we'll contact you shortly.</p>
+      <form id="applyForm" novalidate>
+        <label for="nameInput">Name <span aria-hidden="true">*</span></label>
+        <input type="text" id="nameInput" name="name" required autocomplete="name" placeholder="Your full name" />
+        
+        <label for="emailInput">Email <span aria-hidden="true">*</span></label>
+        <input type="email" id="emailInput" name="email" required autocomplete="email" placeholder="example@mail.com" />
+        
+        <label for="planInput">Selected Plan</label>
+        <input type="text" id="planInput" name="plan" readonly aria-readonly="true" />
+        
+        <button type="submit" class="submit-btn" aria-label="Submit application form">Submit Application</button>
+      </form>
+      <p id="formMessage" role="alert" aria-live="assertive" style="color:#38b000; font-weight:700; margin-top:1rem; display:none;"></p>
+    </div>
+  </div>
+
+  <script>
+    const header = document.querySelector('header');
+    window.addEventListener('scroll', () => {
+      if(window.scrollY > 20) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+      toggleScrollTopBtn();
+    });
+
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    darkModeToggle.addEventListener('change', e => {
+      if(e.target.checked) {
+        document.body.classList.add('dark');
+        header.classList.add('dark');
+        darkModeToggle.setAttribute('aria-checked', 'true');
+      } else {
+        document.body.classList.remove('dark');
+        header.classList.remove('dark');
+        darkModeToggle.setAttribute('aria-checked', 'false');
+      }
+    });
+    const pricingToggle = document.getElementById('togglePricing');
+    const priceElements = document.querySelectorAll('.price');
+
+    pricingToggle.addEventListener('change', e => {
+      if(e.target.checked) {
+        priceElements.forEach(el => {
+          el.textContent = el.dataset.yearly;
+        });
+        pricingToggle.setAttribute('aria-checked', 'true');
+      } else {
+        priceElements.forEach(el => {
+          el.textContent = el.dataset.monthly;
+        });
+        pricingToggle.setAttribute('aria-checked', 'false');
+      }
+    });
+
+    function animatePrice(el, from, to, duration=700) {
+      if(typeof from === 'number' && typeof to === 'number') {
+        let start = null;
+        function step(timestamp) {
+          if(!start) start = timestamp;
+          let progress = timestamp - start;
+          let current = Math.min(from + (to - from) * (progress / duration), to);
+          el.textContent = 'PKR ' + Math.round(current).toLocaleString() + (el.textContent.includes('/year') ? '/year' : '/month');
+          if(progress < duration) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+    }
+
+    pricingToggle.addEventListener('change', () => {
+      priceElements.forEach(el => {
+        const monthlyRaw = el.dataset.monthly.replace(/[^\d]/g, '');
+        const yearlyRaw = el.dataset.yearly.replace(/[^\d]/g, '');
+        if(monthlyRaw && yearlyRaw) {
+          let from = pricingToggle.checked ? parseInt(monthlyRaw) : parseInt(yearlyRaw);
+          let to = pricingToggle.checked ? parseInt(yearlyRaw) : parseInt(monthlyRaw);
+          animatePrice(el, from, to);
+        }
+      });
+    });
+ const modal = document.getElementById('modal');
+    const modalContent = modal.querySelector('.modal-content');
+    const closeBtn = modal.querySelector('.close-btn');
+    const form = document.getElementById('applyForm');
+    const planInput = document.getElementById('planInput');
+    const formMessage = document.getElementById('formMessage');
+
+    document.querySelectorAll('.btn').forEach(button => {
+      button.addEventListener('click', e => {
+        const card = e.target.closest('.card');
+        const planName = card.getAttribute('data-plan');
+        planInput.value = planName;
+        formMessage.style.display = 'none';
+        formMessage.textContent = '';
+        form.reset();
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        modalContent.focus();
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      document.activeElement.blur();
+    }
+    closeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', e => {
+      if(e.target === modal) {
+        closeModal();
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if(e.key === 'Escape' && modal.classList.contains('show')) {
+        closeModal();
+      }
+    });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      formMessage.style.display = 'none';
+      formMessage.textContent = '';
+
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const plan = form.plan.value;
+
+      if(!name || !email) {
+        formMessage.style.color = 'crimson';
+        formMessage.textContent = 'Please fill in all required fields.';
+        formMessage.style.display = 'block';
+        return;
+      }
+      if(!/^\S+@\S+\.\S+$/.test(email)) {
+        formMessage.style.color = 'crimson';
+        formMessage.textContent = 'Please enter a valid email address.';
+        formMessage.style.display = 'block';
+        return;
+      }
+
+      formMessage.style.color = '#38b000';
+      formMessage.textContent = 'Submitting...';
+
+      setTimeout(() => {
+        formMessage.textContent = 'Thank you for applying for the ' + plan + ' plan! We will contact you soon.';
+        form.reset();
+      }, 1500);
+    });
+
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    function toggleScrollTopBtn() {
+      if(window.scrollY > 400) {
+        scrollTopBtn.classList.add('show');
+      } else {
+        scrollTopBtn.classList.remove('show');
+      }
+    }
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      scrollTopBtn.blur();
+    });
+
+    modal.addEventListener('keydown', e => {
+      if(e.key === 'Tab') {
+        const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if(e.shiftKey) {
+          if(document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if(document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    });
+
+    modal.setAttribute('aria-hidden', 'true');
+
+    const footer = document.createElement('footer');
+    footer.style.textAlign = 'center';
+    footer.style.padding = '1.5rem 1rem';
+    footer.style.fontWeight = '600';
+    footer.style.color = '#38b000';
+    footer.style.userSelect = 'none';
+    footer.style.fontSize = '1rem';
+    footer.style.marginTop = 'auto';
+    footer.textContent = 'Created by Aliza Mangi';
+    document.body.appendChild(footer);
+  </script>
+</body>
+</html>
